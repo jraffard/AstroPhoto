@@ -11,7 +11,7 @@ class AstroPhoto():
         self.moonSize = 1/2
         self.canon200D = (4000, 6000)
 
-    def getFieldAPN(self, apnSensorName: str, focalLength: int):
+    def getFieldAPN(self, apnSensorName: str = "APS-C", focalLength: int = 100):
         """
             Return the field of view of your sensor in function of the focal.
             :param apnSensorName: (str) see apnSensor
@@ -27,7 +27,7 @@ class AstroPhoto():
         else:
             return "Unknown APN"
 
-    def calculateMoonSizeOnSensor(self, field: tuple, sensorSize: tuple = None):
+    def getMoonSizeOnSensor(self, field: tuple, sensorSize: tuple = None):
         """
             Calculate the proportion of the moon on the sensor.
             :param field: (tuple)  field of view of the sensor (y,x)
@@ -43,15 +43,32 @@ class AstroPhoto():
         smallSide = 1 / field[0] * ap.moonSize
         print("The Moon occupies ", Fraction(smallSide).limit_denominator(1000), " (ie ", round(smallSide*100, 2), "%) of the small side of the image.")
         if sensorSize:
-            print("Which correspond to", int(sensorSize[1]*round(bigSide*100, 0)/100), "pixels of the image.")
+            nbPixel = int(sensorSize[1]*round(bigSide*100, 0)/100)
+            print("Which correspond to", nbPixel, "pixels of the image.")
         else:
-            print("Which correspond to", int(self.canon200D[1]*round(bigSide*100, 0)/100), "pixels of the image.")
+            nbPixel = int(self.canon200D[1]*round(bigSide*100, 0)/100)
+            print("Which correspond to", nbPixel, "pixels of the image.")
+        return bigSide*100, smallSide*100, nbPixel
+
+    def getPixelScale(self, field: tuple, sensorSize: tuple = None, unit: str = "degrees"):
+        """
+        """
+        if sensorSize == None:
+            sensorSize = self.canon200D
+        degrees = field[1]/sensorSize[1]
+        if unit == "degrees":
+            return degrees
+        elif unit == "arcsec":
+            arcsec = int(round(degrees*3600, 0))
+            return arcsec
+
+    def getdata(self):
+        pass
+
+
            
 
 
 if __name__ == "__main__":
     ap = AstroPhoto()
 
-
-
-#
