@@ -41,7 +41,7 @@ class AstroPhoto():
             :param focalLenght: (int) see focal in mm as 'self._focalUnit'
             :return field: (tuple) with (y,x) in degrees
             Usage : 
-                field = ap.getFieldAPN("APS-C", 100)
+                field = ap.getFieldAPN(100)
         """
         if self.camera.sensorType == self._apnSensor[0]:
             return self._fieldsOfViewLargeFormat[self._focal.index(focalLength)]
