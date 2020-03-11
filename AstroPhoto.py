@@ -20,6 +20,7 @@ class APN():
         self.sensorType = sensorType
         self.pixelSize = pixelSize
         self.size = (height, width)
+        print("apn '" + self.name + "' created")
 
 class AstroPhoto():
 
@@ -27,7 +28,6 @@ class AstroPhoto():
         """
         """
         self.camera = camera
-        print("apn '" + camera.name + "' created")
         self._focal = [16, 20, 24, 28, 36, 50, 85, 100, 135, 200, 300]
         self._focalUnit = "mm"
         self._apnSensor = ("Large Format", "APS-C")

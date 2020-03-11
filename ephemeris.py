@@ -4,6 +4,7 @@ from io import BytesIO
 from matplotlib import pyplot as plt
 import datetime
 import numpy as np
+from geopy.geocoders import Nominatim
 plt.ion()
 
 class EphemerisAstroSurf:
@@ -15,6 +16,7 @@ class EphemerisAstroSurf:
     def __init__(self):
         self.url = "http://www.astrosurf.com/ephem/images/index/"
         self.getCurrentDate()
+        self.location = None
         print(str(self.__class__) + " initialised !")
 
     def date2String(self, date: datetime):
@@ -46,6 +48,17 @@ class EphemerisAstroSurf:
         self.current_date = datetime.datetime.now(timeZone)
         self.url_date = self.date2String(self.current_date)
         self.url_date_tomorrow = self.date2String(self.current_date + datetime.timedelta(days = 1))
+
+    def getCurrentLatLong(self, address: str = None, api: str = "https://maps.googleapis.com/maps/api/geocode/json?"):
+        if address is None:
+            address = "5 Place Jules Janssen, 92190 Meudon" # Meudon Observatory
+        geolocator = Nominatim(user_agent=api)
+        self.location = geolocator.geocode(address)
+        if self.location:
+            print("Latitude: ", self.location.latitude)
+            print("Longitude: ", self.location.longitude)
+        else:
+            raise NameError("Can't find the address")
 
     def getImageFrowWeb(self, url: str):
         """
