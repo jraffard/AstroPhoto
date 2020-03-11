@@ -13,10 +13,10 @@ class EphemerisAstroSurf:
     Wrapper of astrosurf.com page by Christian Sanchez 
     """
 
-    def __init__(self):
+    def __init__(self, address: str = None):
         self.url = "http://www.astrosurf.com/ephem/images/index/"
         self.getCurrentDate()
-        self.location = None
+        self.getCurrentLatLong(address=address)
         print(str(self.__class__) + " initialised !")
 
     def date2String(self, date: datetime):
@@ -55,8 +55,8 @@ class EphemerisAstroSurf:
         geolocator = Nominatim(user_agent=api)
         self.location = geolocator.geocode(address)
         if self.location:
-            print("Latitude: ", self.location.latitude)
-            print("Longitude: ", self.location.longitude)
+            print("Latitude: \t", self.location.latitude)
+            print("Longitude: \t", self.location.longitude)
         else:
             raise NameError("Can't find the address")
 
