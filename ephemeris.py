@@ -7,6 +7,12 @@ import numpy as np
 from geopy.geocoders import Nominatim
 plt.ion()
 
+class ParisLocation:
+    def __init__(self):
+        # Degrés décimaux
+        self.latitude = 48.8534100
+        self.longitude = 2.3488000 
+
 class EphemerisAstroSurf:
     """
     Hourly data and sky views are established for an observation location with coordinates 47 ° North and 3 ° East. All times are expressed in Universal Time (UT). Add 1 hour during winter time and 2 hours during summer time (from March 29 to October 25 in 2020) to obtain the legal time in France.
@@ -53,10 +59,15 @@ class EphemerisAstroSurf:
         if address is None:
             address = "5 Place Jules Janssen, 92190 Meudon" # Meudon Observatory
         geolocator = Nominatim(user_agent=api)
-        self.location = geolocator.geocode(address)
+        try:
+            self.location = geolocator.geocode(address)
+        except:
+            print("Service timed out => Location set to Paris")
+            self.location = ParisLocation()
         if self.location:
-            print("Latitude: \t", self.location.latitude)
-            print("Longitude: \t", self.location.longitude)
+            print("Location set with:")
+            print("\tLatitude: \t", self.location.latitude)
+            print("\tLongitude: \t", self.location.longitude)
         else:
             raise NameError("Can't find the address")
 

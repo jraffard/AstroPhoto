@@ -1,8 +1,9 @@
 __author__ = "Heracles93"
 
-from fractions import Fraction      
+from fractions import Fraction
+from camera.abstract import Camera    
 
-class APN():
+class APN(Camera):
     """ APN Class wrapper """
 
     def __init__(self, name: str, sensorType: str, height: int, width: int, pixelSize: float):
