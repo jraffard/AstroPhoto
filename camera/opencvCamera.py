@@ -1,11 +1,13 @@
 __author__ = "Heracles93"
 
+from abstract import AbstractCamera
+
 import cv2 as cv
 import matplotlib.pyplot as plt
 import numpy as np
 plt.ion()
 
-class OpencvCamera:
+class OpencvCamera(AbstractCamera):
 
     def __init__(self, doTest : bool = False):
         """
@@ -17,11 +19,11 @@ class OpencvCamera:
         self.camera = None
         print("Starting ...")
         self.connectCamera()
-        print("Camera initiated ! Done")
         if doTest:
             plt.figure()
             plt.imshow(self.getImage(), origin="l")
             plt.title("Image test")
+        print("Camera initiated ! Done")
 
 
     def connectCamera(self, idx: int = 0):

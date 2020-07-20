@@ -1,7 +1,20 @@
-from abc import ABC, abstractmethod 
-  
-class Camera(ABC): 
-  
-    # abstract method 
-    def __init__(self): 
-        pass
+from abc import ABC, abstractmethod, abstractclassmethod
+
+import numpy as np
+
+class AbstractCamera(ABC):
+
+    @abstractmethod
+    def connectCamera(self):
+        """
+        Connect the camera.
+        """
+        ...
+
+
+    @abstractmethod
+    def getImage(self) -> np.array:
+        """
+        Get one image from this camera.
+        """
+        ...
