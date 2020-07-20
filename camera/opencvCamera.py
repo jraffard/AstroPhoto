@@ -33,7 +33,8 @@ class OpencvCamera(AbstractCamera):
         Params:
             idx : (int) : index of the camera (0 by default)
         """
-        self.camera = cv.VideoCapture(idx)
+        self._idx = idx
+        self.camera = cv.VideoCapture(self._idx)
 
     def getImage(self):
         """
@@ -41,12 +42,37 @@ class OpencvCamera(AbstractCamera):
         """
         im_state, im = self.camera.read()
         if im_state:
-            b, g, r = cv.split(im)
-            im_rgb = cv.merge([r, g, b])
+            # b, g, r = cv.split(im)
+            # im_rgb = cv.merge([r, g, b])
+            im_rgb = cv.cvtColor(im, cv.COLOR_BGR2RGB)
             return im_rgb[::-1,:]
         else:
             print("No camera connected ...")
             return False
+
+    def getStatus(self):
+        """Get the status of the camera
+        """
+        return self.camera.isOpened()
+
+    def getCameraIdx(self):
+        """Get the index of the camera
+        """
+        return self._idx
+
+    def setPower(self, state : bool):
+        """
+        This command is used to control the power of the cameraself.
+
+        Params:
+            state : (bool) : True to set on and false to set off
+        """
+        if state is True:
+            self.camera.open(self._idx)
+        elif state is False:
+            self.camera.release()
+
+# cv.imwrite("test.png", cam.getImage()) # to write as jpg
 
 if __name__ == "__main__":
     cam = OpencvCamera(doTest=True)
