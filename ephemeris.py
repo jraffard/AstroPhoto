@@ -5,6 +5,8 @@ from matplotlib import pyplot as plt
 import datetime
 import numpy as np
 from geopy.geocoders import Nominatim
+from geopy.exc import GeocoderServiceError
+
 plt.ion()
 
 class ParisLocation:
@@ -25,7 +27,7 @@ class EphemerisAstroSurf:
         self.getCurrentLatLong(address=address)
         print(str(self.__class__) + " initialised !")
 
-    def date2String(self, date: datetime):
+    def date2String(self, date: datetime.datetime) -> str:
         """
         Convert a datetime to string  YYYYMMDD
 
@@ -35,43 +37,43 @@ class EphemerisAstroSurf:
         Return:
             strdate: (str) : date uin format YYYYMMDD
         """
-        year = str(date.year)
-        month = str(date.month)
-        if len(month) < 2:
-            month = "0" + month
-        day = str(date.day)
-        return year + month + day
+        return date.strftime("%Y%m%d")
 
 
-    def getCurrentDate(self, timeZone = None):
+    def getCurrentDate(self, timeZone=None):
         """
         Get the current date framet datetime.
 
         Parameters:
             timeZone : the time zone if needed
         """
-        import datetime
         self.current_date = datetime.datetime.now(timeZone)
         self.url_date = self.date2String(self.current_date)
-        self.url_date_tomorrow = self.date2String(self.current_date + datetime.timedelta(days = 1))
+        self.url_date_tomorrow = self.date2String(
+            self.current_date + datetime.timedelta(days=1)
+        )
 
-    def getCurrentLatLong(self, address: str = None, api: str = "https://maps.googleapis.com/maps/api/geocode/json?"):
+    def getCurrentLatLong(
+        self,
+        address: str = None,
+        user_agent: str = "AstroPhoto/1.0",
+    ):
         if address is None:
             address = "5 Place Jules Janssen, 92190 Meudon" # Meudon Observatory
-        geolocator = Nominatim(user_agent=api)
+        geolocator = Nominatim(user_agent=user_agent)
         try:
             self.location = geolocator.geocode(address)
-        except:
-            print("Service timed out => Location set to Paris")
+        except GeocoderServiceError:
+            print("Geocoding service unavailable; location set to Paris.")
             self.location = ParisLocation()
         if self.location:
             print("Location set with:")
             print("\tLatitude: \t", self.location.latitude)
             print("\tLongitude: \t", self.location.longitude)
         else:
-            raise NameError("Can't find the address")
+            raise ValueError("Unable to find the address: {!r}".format(address))
 
-    def getImageFrowWeb(self, url: str):
+    def getImageFromWeb(self, url: str) -> Image.Image:
         """
         Wrapper to get an image from an url
 
@@ -79,12 +81,18 @@ class EphemerisAstroSurf:
             url : (str) : the url of the image 
 
         Return:
-            im : (np.array) : the image
+            image : a decoded PIL image
         """
-        response = requests.get(url)
-        return Image.open(BytesIO(response.content))
+        with requests.get(url, timeout=15) as response:
+            response.raise_for_status()
+            with Image.open(BytesIO(response.content)) as image:
+                return image.copy()
 
-    def plotImage(self, image: np.array, title: str):
+    def getImageFrowWeb(self, url: str) -> Image.Image:
+        """Backward-compatible alias for :meth:`getImageFromWeb`."""
+        return self.getImageFromWeb(url)
+
+    def plotImage(self, image: Image.Image, title: str):
         """
         Wrapper to plot an image.
 
@@ -103,7 +111,9 @@ class EphemerisAstroSurf:
         Parameters:
             plot: (bool) : plot if True
         """
-        self.imv = self.getImageFrowWeb(self.url + "visibilite/v" + self.url_date + ".png")
+        self.imv = self.getImageFromWeb(
+            self.url + "visibilite/v" + self.url_date + ".png"
+        )
         if plot:
             self.plotImage(self.imv, title="Planet Visibility")
     
@@ -114,9 +124,15 @@ class EphemerisAstroSurf:
         Parameters:
             plot: (bool) : plot if True
         """
-        self.ime1 = self.getImageFrowWeb(self.url + "ephemerides/e" + self.url_date + ".jpg")
-        self.imn = self.getImageFrowWeb(self.url + "nuit/n" + self.url_date + ".jpg")
-        self.ime2 = self.getImageFrowWeb(self.url + "ephemerides/e" + self.url_date_tomorrow + ".jpg")
+        self.ime1 = self.getImageFromWeb(
+            self.url + "ephemerides/e" + self.url_date + ".jpg"
+        )
+        self.imn = self.getImageFromWeb(
+            self.url + "nuit/n" + self.url_date + ".jpg"
+        )
+        self.ime2 = self.getImageFromWeb(
+            self.url + "ephemerides/e" + self.url_date_tomorrow + ".jpg"
+        )
         if plot:
             self.plotImage(self.ime1, title="Ephemeris 1")
             self.plotImage(self.imn, title="Night")
@@ -127,7 +143,9 @@ class EphemerisAstroSurf:
         Parameters:
             plot: (bool) : plot if True
         """
-        self.imc = self.getImageFrowWeb(self.url + "couchant/C" + self.url_date + ".png")
+        self.imc = self.getImageFromWeb(
+            self.url + "couchant/C" + self.url_date + ".png"
+        )
         if plot:
             self.plotImage(self.imc, title="Before Sunrise")
 
@@ -136,7 +154,9 @@ class EphemerisAstroSurf:
         Parameters:
             plot: (bool) : plot if True
         """
-        self.imt = self.getImageFrowWeb(self.url + "tacherouge/T" + self.url_date + ".png")
+        self.imt = self.getImageFromWeb(
+            self.url + "tacherouge/T" + self.url_date + ".png"
+        )
         if plot:
             self.plotImage(self.imt, title="Visibility of Jupiter and the Red Spot")
             

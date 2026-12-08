@@ -1,11 +1,12 @@
-from abc import ABC, abstractmethod, abstractclassmethod
+from abc import ABC, abstractmethod
+from typing import Optional
 
 import numpy as np
 
 class AbstractCamera(ABC):
 
     @abstractmethod
-    def connectCamera(self):
+    def connectCamera(self) -> None:
         """
         Connect the camera.
         """
@@ -13,7 +14,7 @@ class AbstractCamera(ABC):
 
 
     @abstractmethod
-    def getImage(self) -> np.array:
+    def getImage(self) -> Optional[np.ndarray]:
         """
         Get one image from this camera.
         """
