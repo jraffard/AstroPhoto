@@ -2,7 +2,7 @@
 
 AstroPhoto est un prototype Python d’outils pour l’astrophotographie. Il regroupe des calculs liés au champ d’un appareil photo, des récupérations d’éphémérides en ligne et des essais de contrôle de caméras.
 
-> **État du projet :** prototype en développement. Il n’y a actuellement ni paquet installable, ni fichier de dépendances, ni tests automatisés. Les modules caméra restent expérimentaux et nécessitent le matériel compatible.
+> **État du projet :** prototype en développement. Les dépendances Python sont listées dans des fichiers requirements, mais il n’y a pas encore de paquet installable ni de tests automatisés. Les modules caméra restent expérimentaux et nécessitent le matériel compatible.
 
 ## Contenu
 
@@ -20,17 +20,23 @@ Python 3 est nécessaire. Les bibliothèques nécessaires dépendent du module u
 
 - Éphémérides : `numpy`, `Pillow`, `requests`, `matplotlib` et `geopy`.
 - Caméra OpenCV : `numpy`, `matplotlib` et `opencv-python`.
-- Caméra Raspberry Pi : la bibliothèque `picamera` et un environnement Raspberry Pi compatible avec l’ancienne API. Cette API n’est pas prise en charge par tous les modèles et environnements récents.
+- Caméra Raspberry Pi : `picamera` et un environnement Raspberry Pi compatible avec l’ancienne API. Cette API n’est pas prise en charge par tous les modèles et environnements récents.
 
-Le dépôt ne fournit pas encore de fichier `requirements.txt` ni de configuration d’installation. Dans un environnement virtuel, les dépendances des modules éphémérides peuvent être installées ainsi :
+Dans un environnement virtuel, installez les dépendances communes (éphémérides et backend OpenCV) depuis la racine du dépôt :
 
 ```powershell
 py -m venv .venv
 .\.venv\Scripts\Activate.ps1
-python -m pip install numpy Pillow requests matplotlib geopy
+python -m pip install -r requirements.txt
 ```
 
-Pour OpenCV, ajouter `opencv-python` à l’installation. L’installation de `picamera` dépend du modèle de Raspberry Pi et de son système d’exploitation.
+Pour le backend Raspberry Pi, installez aussi la dépendance optionnelle sur un système compatible :
+
+```bash
+python3 -m pip install -r requirements-pi.txt
+```
+
+Le fichier `requirements-pi.txt` contient `picamera==1.13`. Sur Raspberry Pi OS, la disponibilité de cette ancienne bibliothèque dépend du modèle de caméra et de la version du système ; l’installation système recommandée par Raspberry Pi peut être nécessaire. Le code `piCamera.py` utilise l’API legacy `picamera`, et non l’API récente `picamera2`.
 
 ## Éphémérides
 
@@ -78,7 +84,7 @@ Les classes OpenCV et Raspberry Pi sont des essais matériels, pas des backends 
 - **Éphémérides à position fixe :** l’adresse est géocodée, mais ses coordonnées ne sont pas utilisées dans les URL AstroSurf. Les images du site correspondent à une position d’observation fixe.
 - **Capture d’image à implémenter :** `AstroPhoto.getFrame()` n’est pas implémentée ; utilisez directement un backend caméra.
 - **Backend Raspberry Pi expérimental :** il dépend de l’ancienne API `picamera`, incompatible avec certains modèles de Raspberry Pi et environnements récents.
-- **Configuration et tests absents :** aucune dépendance n’est déclarée dans le dépôt et aucun test automatisé n’est fourni.
+- **Packaging et tests absents :** le dépôt ne fournit pas de paquet installable ni de tests automatisés.
 
 Les téléchargements d’images ont un délai d’expiration et vérifient le statut HTTP ; les erreurs réseau sont propagées à l’appelant.
 
